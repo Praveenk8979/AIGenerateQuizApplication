@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Dashboard</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+    <style>
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            background-color: #f5f7fa;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            height: 100vh;
+            width: 220px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #1e1e2f;
+            color: white;
+            padding-top: 15px;
+
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h5 {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .sidebar hr {
+            margin: 10px 0;
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            padding: 12px 20px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .sidebar a:hover {
+            background: #343a40;
+            border-left: 5px solid #0d6efd;
+            padding-left: 25px;
+        }
+
+        /* Scrollable content */
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        /* Logout fixed bottom */
+        .logout-section {
+            padding: 10px;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 220px;
+            width: calc(100% - 220px);
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Content */
+        .content {
+            margin-left: 220px;
+            margin-top: 70px;
+            padding: 20px;
+            min-height: calc(100vh - 70px);
+        }
+
+        /* Heading */
+        .main-heading {
+            text-align: center;
+            font-weight: 700;
+            font-size: 32px;
+            margin-bottom: 20px;
+
+            background: linear-gradient(90deg, #0d6efd, #6610f2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Emoji normal */
+        .main-heading span {
+            -webkit-text-fill-color: initial;
+        }
+
+        /* Image Section */
+        .image-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 60vh;
+        }
+
+        .main-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+
+    <h5>Quiz App</h5>
+    <hr>
+
+    <div class="sidebar-content">
+        <a href="/startTest">Start Test</a>
+        <a href="/result-analysis" >Result Analysis</a>
+        <a href="/quiz-history" >Quiz History</a>
+        <a href="/profile" class="nav-link">Profile</a>
+        <a href="/leaderboard">Leaderboard</a>
+
+
+    </div>
+
+    <!-- Logout bottom fix -->
+    <div class="logout-section">
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-danger w-100">Logout</button>
+        </form>
+    </div>
+
+</div>
+
+<!-- Navbar -->
+<nav class="navbar navbar-dark bg-dark px-3">
+    <span class="navbar-brand">Quiz App</span>
+</nav>
+
+<!-- Content -->
+<div class="content">
+
+    <h2 class="main-heading">
+        Welcome to AI Quiz App <span>🎯</span>
+    </h2>
+
+    <!-- Image -->
+    <div class="image-container">
+        <img th:src="@{/quiz.png}" class="main-img">
+    </div>
+
+</div>
+
+</body>
+</html>

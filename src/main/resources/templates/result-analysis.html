@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Result Analysis</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+    <style>
+        body {
+            background: #f4f6f9;
+            overflow-x: hidden;
+        }
+
+        .container-box {
+            width: 100%;
+            padding: 20px;
+        }
+
+        .score-high { color: green; font-weight: bold; }
+        .score-mid { color: orange; font-weight: bold; }
+        .score-low { color: red; font-weight: bold; }
+
+        .search-box { max-width: 250px; }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid container-box">
+
+    <h3 class="text-center">📊 Result Analysis</h3>
+    <hr>
+
+    <!-- SEARCH + SIZE -->
+    <form method="get" action="/result-analysis"
+          class="d-flex justify-content-between mb-3">
+
+        <div class="d-flex">
+            <input type="text" name="keyword"
+                   class="form-control search-box me-2"
+                   placeholder="Search by name..."
+                   th:value="${keyword}">
+            <button class="btn btn-primary">Search</button>
+        </div>
+
+        <div>
+            <select name="size" class="form-select"
+                    onchange="this.form.submit()">
+                <option th:selected="${size==10}" value="10">10</option>
+                <option th:selected="${size==25}" value="25">25</option>
+                <option th:selected="${size==50}" value="50">50</option>
+                <option th:selected="${size==100}" value="100">100</option>
+            </select>
+        </div>
+    </form>
+
+    <!-- TABLE -->
+    <table class="table table-bordered text-center">
+        <thead class="table-dark">
+        <tr>
+            <th>Sno</th>
+            <th>Name</th>
+            <th>Date & Time</th>
+            <th>Total</th>
+            <th>Attempted</th>
+            <th>Correct</th>
+            <th>Wrong</th>
+            <th>Score %</th>
+            <th>Performance</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="r,iter : ${results}">
+            <td th:text="${iter.index + 1}"></td>
+
+            <!-- ✅ SAFE NAME -->
+            <td th:text="${r.user != null ? r.user.name : 'Guest'}"></td>
+
+            <td th:text="${#temporals.format(r.date, 'dd MMM yyyy, hh:mm a')}"></td>
+            <td th:text="${r.total}"></td>
+            <td th:text="${r.attempted}"></td>
+            <td th:text="${r.correct}"></td>
+            <td th:text="${r.wrong}"></td>
+            <td th:text="${#numbers.formatDecimal(r.percentage,1,2)} + '%'"></td>
+
+            <td>
+                <span th:if="${r.percentage >= 80}" class="score-high">Excellent 🔥</span>
+                <span th:if="${r.percentage >= 50 and r.percentage < 80}" class="score-mid">Good 👍</span>
+                <span th:if="${r.percentage < 50}" class="score-low">Poor ⚠️</span>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- 🔥 BACK + PAGINATION (FINAL FIXED LAYOUT) -->
+    <div class="d-flex justify-content-between align-items-center mt-3">
+
+        <!-- BACK BUTTON LEFT -->
+        <div>
+            <a href="/dashboard" class="btn btn-secondary">
+                ⬅ Back to Dashboard
+            </a>
+        </div>
+
+        <!-- PAGINATION RIGHT -->
+        <ul class="pagination mb-0">
+
+            <!-- PREVIOUS -->
+            <li class="page-item" th:classappend="${currentPage == 0}? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/result-analysis(page=${currentPage-1}, size=${size}, keyword=${keyword})}">
+                    ←
+                </a>
+            </li>
+
+            <!-- FIRST -->
+            <li class="page-item" th:if="${currentPage > 2}">
+                <a class="page-link"
+                   th:href="@{/result-analysis(page=0, size=${size}, keyword=${keyword})}">
+                    1
+                </a>
+            </li>
+
+            <li class="page-item disabled" th:if="${currentPage > 3}">
+                <span class="page-link">...</span>
+            </li>
+
+            <!-- MIDDLE -->
+            <li class="page-item"
+                th:each="i : ${#numbers.sequence(currentPage-1, currentPage+1)}"
+                th:if="${i >= 0 and i < totalPages}"
+                th:classappend="${i == currentPage}? 'active'">
+
+                <a class="page-link"
+                   th:href="@{/result-analysis(page=${i}, size=${size}, keyword=${keyword})}"
+                   th:text="${i+1}">
+                </a>
+            </li>
+
+            <li class="page-item disabled" th:if="${currentPage < totalPages-4}">
+                <span class="page-link">...</span>
+            </li>
+
+            <!-- LAST -->
+            <li class="page-item" th:if="${currentPage < totalPages-3}">
+                <a class="page-link"
+                   th:href="@{/result-analysis(page=${totalPages-1}, size=${size}, keyword=${keyword})}"
+                   th:text="${totalPages}">
+                </a>
+            </li>
+
+            <!-- NEXT -->
+            <li class="page-item"
+                th:classappend="${currentPage == totalPages-1}? 'disabled'">
+
+                <a class="page-link"
+                   th:href="@{/result-analysis(page=${currentPage+1}, size=${size}, keyword=${keyword})}">
+                    →
+                </a>
+            </li>
+
+        </ul>
+
+    </div>
+
+</div>
+
+</body>
+</html>

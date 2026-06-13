@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Quiz History</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+
+        .container-box {
+            width: 100%;
+            padding: 20px;
+        }
+
+        .history-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0px 3px 10px rgba(0,0,0,0.08);
+            margin-bottom: 15px;
+        }
+
+        .score {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .high { color: green; }
+        .mid { color: orange; }
+        .low { color: red; }
+
+        .date {
+            font-size: 13px;
+            color: gray;
+        }
+
+        .user-title {
+            font-weight: 600;
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid container-box">
+
+    <!-- TITLE + USER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>📜 Quiz History</h3>
+        <h5 class="user-title">👤 <span th:text="${userName}"></span></h5>
+    </div>
+
+    <!-- PAGE SIZE -->
+    <form method="get" action="/quiz-history" class="mb-3 text-end">
+        <select name="size" onchange="this.form.submit()" class="form-select w-auto d-inline">
+            <option th:selected="${size==5}" value="5">5</option>
+            <option th:selected="${size==10}" value="10">10</option>
+            <option th:selected="${size==20}" value="20">20</option>
+        </select>
+    </form>
+
+    <!-- LOOP -->
+    <div th:each="h : ${history}" class="history-card">
+
+        <div class="d-flex justify-content-between">
+
+            <!-- LEFT -->
+            <div>
+                <div class="date"
+                     th:text="${#temporals.format(h.date, 'dd MMM yyyy, hh:mm a')}"></div>
+
+                <p class="mb-1">Total: <b th:text="${h.total}"></b></p>
+                <p class="mb-1">Attempted: <b th:text="${h.attempted}"></b></p>
+                <p class="mb-1">Correct: <b th:text="${h.correct}"></b></p>
+                <p class="mb-1">Wrong: <b th:text="${h.wrong}"></b></p>
+            </div>
+
+            <!-- RIGHT -->
+            <div class="text-end">
+
+                <div class="score"
+                     th:classappend="
+                        ${h.percentage >= 80} ? 'high' :
+                        (${h.percentage >= 50} ? 'mid' : 'low')">
+
+                    <span th:text="${#numbers.formatDecimal(h.percentage,1,2)}"></span>%
+                </div>
+
+                <div>
+                    <span th:if="${h.percentage >= 80}">🔥 Excellent</span>
+                    <span th:if="${h.percentage >= 50 and h.percentage < 80}">👍 Good</span>
+                    <span th:if="${h.percentage < 50}">⚠️ Poor</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- EMPTY -->
+    <div th:if="${#lists.isEmpty(history)}" class="text-center mt-4">
+        <h5>No History Found</h5>
+    </div>
+
+    <!-- PAGINATION + BACK -->
+    <div class="d-flex justify-content-between align-items-center mt-3">
+
+        <a href="/dashboard" class="btn btn-secondary">⬅ Back</a>
+
+        <ul class="pagination mb-0">
+
+            <li class="page-item" th:classappend="${currentPage == 0}? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/quiz-history(page=${currentPage-1}, size=${size})}">←</a>
+            </li>
+
+            <li class="page-item"
+                th:each="i : ${#numbers.sequence(0, totalPages-1)}"
+                th:if="${i < 3 || i > totalPages-3 || (i >= currentPage-1 && i <= currentPage+1)}"
+                th:classappend="${i == currentPage}? 'active'">
+
+                <a class="page-link"
+                   th:href="@{/quiz-history(page=${i}, size=${size})}"
+                   th:text="${i+1}"></a>
+            </li>
+
+            <li class="page-item"
+                th:classappend="${currentPage == totalPages-1}? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/quiz-history(page=${currentPage+1}, size=${size})}">→</a>
+            </li>
+
+        </ul>
+
+    </div>
+
+</div>
+
+</body>
+</html>
